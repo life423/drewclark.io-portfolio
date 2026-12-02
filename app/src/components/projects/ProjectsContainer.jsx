@@ -1,5 +1,5 @@
 /* eslint react/jsx-uses-react: "error", react/jsx-uses-vars: "error" */
-import React, { Fragment, useState, useRef } from 'react'
+import React, { Fragment, useState, useRef, useEffect } from 'react'
 import ProjectCard from './ProjectCard'
 import ProjectCaseStudy from './ProjectCaseStudy'
 import ProjectOverviewRow from './ProjectOverviewRow'
@@ -18,6 +18,14 @@ export default function ProjectsContainer() {
     const galleryPosition = useRef(null)
     const changeView = useProjectViewTransition()
     const galleryCard = index => projectsTopRef.current?.querySelector(`.work-gallery-card[data-project-id="${PROJECTS[index].id}"]`)
+
+    useEffect(() => {
+        // Native cross-page hashes can arrive before this lazy section mounts.
+        // Once ready, use its existing header clearance without changing focus.
+        if (window.location.hash === '#projects') {
+            projectsTopRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' })
+        }
+    }, [])
 
     const showProject = (index, event) => {
         const from = !started ? galleryCard(index) : null

@@ -1,0 +1,170 @@
+#content:has(.about-page) {
+    background: theme('colors.brandGray.900');
+}
+
+.about-page {
+    --about-text: theme('colors.brandGray.300');
+    --about-heading: theme('colors.brandGray.50');
+    --about-accent: theme('colors.brandGreen.300');
+    --about-group-space: 2rem;
+    background: theme('colors.brandGray.900');
+    color: var(--about-text);
+    padding: calc(var(--site-nav-rest-height, 5rem) + clamp(2.5rem, 5vw, 5rem))
+        var(--portfolio-content-gutter, 1rem) clamp(4rem, 7vw, 7rem);
+}
+
+.about-layout {
+    display: grid;
+    gap: var(--about-group-space);
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+}
+
+.about-intro, .about-story, .about-contact { min-width: 0; }
+
+.about-eyebrow {
+    margin: 0 0 1.25rem;
+    color: var(--about-accent);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.about-title {
+    margin: 0;
+    color: var(--about-heading);
+    font-size: clamp(2.75rem, 7.5vw, 5.75rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+}
+
+.about-lede {
+    max-width: 32ch;
+    margin-top: 1.5rem;
+    color: theme('colors.brandGray.200');
+    font-size: clamp(1.25rem, 2.3vw, 1.5rem);
+    line-height: 1.5;
+}
+
+.about-portrait {
+    width: 100%;
+    max-width: 22.5rem;
+    margin: 0;
+    justify-self: center;
+    align-self: start;
+    overflow: hidden;
+    border: 1px solid theme('colors.brandGray.700');
+    border-radius: 1rem;
+    background: theme('colors.brandGray.800');
+}
+
+.about-portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.about-story {
+    max-width: 38rem;
+    font-size: 1.125rem;
+    line-height: 1.75;
+}
+
+.about-story p { margin: 0; }
+.about-story p + p { margin-top: 1.5rem; }
+
+.about-contact {
+    max-width: 38rem;
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+.about-contact > p { margin: 0; }
+
+.about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+    margin-top: 1.25rem;
+}
+
+.about-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    max-width: 100%;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    touch-action: manipulation;
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.about-action--primary {
+    padding: .75rem 1.25rem;
+    background: theme('colors.brandGreen.400');
+    color: theme('colors.brandGray.900');
+}
+
+.about-action--secondary {
+    padding-inline: .5rem;
+    color: theme('colors.brandGray.200');
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .about-action--primary:hover { background: theme('colors.brandGreen.300'); }
+    .about-action--secondary:hover { color: theme('colors.brandGreen.200'); }
+}
+
+.about-action--primary:active { background: theme('colors.brandGreen.500'); }
+.about-action--secondary:active { color: theme('colors.brandGreen.300'); }
+.about-action:focus-visible {
+    outline: 3px solid theme('colors.brandGreen.200');
+    outline-offset: 4px;
+}
+
+@media (min-width: 48rem) {
+    .about-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(18rem, 40%));
+        column-gap: 2.5rem;
+    }
+    .about-intro { grid-column: 1 / -1; grid-row: 1; }
+    .about-portrait { grid-column: 2; grid-row: 2; justify-self: end; align-self: center; }
+    .about-story { grid-column: 1; grid-row: 2; }
+    .about-contact { grid-column: 1; grid-row: 3; }
+}
+
+@media (min-width: 60rem) {
+    .about-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(22.5rem, 35%));
+        column-gap: clamp(3rem, 4.5vw, 5rem);
+    }
+    .about-intro { grid-column: 1; grid-row: 1; }
+    .about-portrait { grid-row: 1 / 4; }
+}
+
+@media (max-width: 24rem) {
+    .about-actions { align-items: stretch; }
+    .about-action--primary { width: 100%; }
+    .about-action--secondary { margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-action { transition: none; }
+}
+
+@media (forced-colors: active) {
+    .about-action--primary { border: 1px solid ButtonText; }
+}
