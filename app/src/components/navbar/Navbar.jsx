@@ -8,6 +8,7 @@ import { getInterpolatedColor } from '../../components/utils/colorInterpolate'
 import EmailContactModal from '../drawer/EmailContactModal'
 
 export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = true }) {
+  const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/about'
   // Desktop 'Contact' link opens the same modal the mobile drawer uses
   const [isContactOpen, setIsContactOpen] = useState(false)
   const closeContact = useCallback(() => setIsContactOpen(false), [])
@@ -23,12 +24,22 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
     if (isScrolled || !navbarRef.current) return
     const navbar = navbarRef.current
     const updateHeight = () => {
-      document.documentElement.style.setProperty('--site-nav-rest-height', `${navbar.offsetHeight}px`)
+      const height = `${navbar.offsetHeight}px`
+      if (document.documentElement.style.getPropertyValue('--site-nav-rest-height') !== height) {
+        document.documentElement.style.setProperty('--site-nav-rest-height', height)
+      }
     }
     updateHeight()
-    const observer = new window.ResizeObserver(updateHeight)
+    let frame = 0
+    const observer = new window.ResizeObserver(() => {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(updateHeight)
+    })
     observer.observe(navbar)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+    }
   }, [isScrolled])
 
   function handleMenuClick() {
@@ -76,7 +87,7 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
             isScrolled ? 'text-xl' : 'text-2xl'
           )}
         >
-          <a href='#' className='relative group inline-block'>
+          <a href={isAboutPage ? '/' : '#'} className='relative group inline-flex min-h-11 min-w-11 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandGreen-300'>
             <span
               className={clsx(
                 'bg-clip-text text-transparent relative z-10 inline-block',
@@ -145,10 +156,11 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
           )}
         >
           {[
-            { label: 'Home', href: '#' },
-            { label: 'Blog', href: 'https://blog.drewclark.io' },
-            { label: 'GitHub', href: 'https://github.com/life423' },
-          ].map(({ label, href }) => (
+            { label: 'Home', href: isAboutPage ? '/' : '#' },
+            { label: 'About', href: '/about/', current: isAboutPage },
+            { label: 'Blog', href: 'https://blog.drewclark.io', external: true },
+            { label: 'GitHub', href: 'https://github.com/life423', external: true },
+          ].map(({ label, href, current, external }) => (
             <li
               key={label}
               className={clsx(
@@ -161,26 +173,26 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
             >
               <a
                 href={href}
-                target={label === 'Home' ? '_self' : '_blank'}
-                rel={label === 'Home' ? '' : 'noopener noreferrer'}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                aria-current={current ? 'page' : undefined}
                 className={clsx(
-                  'relative block transition-all duration-300 ease-out',
+                  'relative inline-flex min-h-11 min-w-11 items-center justify-center transition-all duration-300 ease-out',
                   'hover:text-brandGreen-300 group',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandGreen-300'
                 )}
               >
                 {label}
                 <span
-                  className='absolute bottom-0 left-0 w-0 h-0.5 
-                  bg-gradient-to-r from-brandGreen-400 to-brandBlue-400
-                  group-hover:animate-nav-underline'
+                  className={clsx('absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-brandGreen-400 to-brandBlue-400',
+                    current ? 'w-full' : 'w-0 group-hover:animate-nav-underline')}
                 ></span>
               </a>
             </li>
           ))}
           <li
             className={clsx(
-              'nav-link-hover relative overflow-hidden',
+              'nav-link-hover relative',
               'transition-all duration-300 ease-out',
               isScrolled
                 ? 'text-brandGreen-400 text-sm'
@@ -191,8 +203,9 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
               type='button'
               onClick={() => setIsContactOpen(true)}
               className={clsx(
-                'relative block transition-all duration-300 ease-out',
-                'hover:text-brandGreen-300 group'
+                'relative inline-flex min-h-11 min-w-11 items-center justify-center transition-all duration-300 ease-out',
+                'hover:text-brandGreen-300 group',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandGreen-300'
               )}
             >
               Contact

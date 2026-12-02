@@ -21,6 +21,7 @@ const suggestedQuestions = [
 
 // Memoize the Drawer for performance
 const Drawer = memo(function Drawer({ isOpen, onClose }) {
+    const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/about'
     const drawerRef = useRef(null)
     const closeButtonRef = useRef(null)
     const [isContactModalOpen, setIsContactModalOpen] = useState(false)
@@ -170,6 +171,17 @@ const Drawer = memo(function Drawer({ isOpen, onClose }) {
                 <div className='flex-1 overflow-y-auto overscroll-contain'>
                     <div className='mt-2 px-4 pb-20'>
                         <a
+                            href='/'
+                            onClick={onClose}
+                            className='mb-1 flex min-h-11 items-center rounded-md px-3 text-base font-medium text-brandGreen-300 hover:text-brandGreen-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandGreen-400'
+                        >Home</a>
+                        <a
+                            href='/about/'
+                            onClick={onClose}
+                            aria-current={isAboutPage ? 'page' : undefined}
+                            className='mb-1 flex min-h-11 items-center rounded-md px-3 text-base font-medium text-brandGreen-300 hover:text-brandGreen-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brandGreen-400'
+                        >About</a>
+                        <a
                             href='https://blog.drewclark.io'
                             target='_blank'
                             rel='noopener noreferrer'
@@ -215,6 +227,10 @@ const Drawer = memo(function Drawer({ isOpen, onClose }) {
                                                 
                                                 // Wait for drawer close animation, then scroll
                                                 setTimeout(() => {
+                                                    if (isAboutPage) {
+                                                        window.location.assign('/#projects');
+                                                        return;
+                                                    }
                                                     // The question goes to the chat, which sits at the bottom of the
                                                     // projects section, so bring the chat itself into view
                                                     const target = document.querySelector('#project-chat') || document.querySelector('#projects');
@@ -233,10 +249,10 @@ const Drawer = memo(function Drawer({ isOpen, onClose }) {
                             
                             <div className='mt-3'>
                                 <a
-                                    href='#projects'
+                                    href={isAboutPage ? '/#projects' : '#projects'}
                                     className='flex items-center justify-center text-xs text-brandGreen-400 hover:text-brandGreen-300'
                                     onClick={(e) => {
-                                        e.preventDefault();
+                                        if (!isAboutPage) e.preventDefault();
                                         onClose();
                                     }}
                                 >
