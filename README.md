@@ -89,6 +89,20 @@ Start UI work with the [design-basics checklist](docs/design-basics.md), distill
 from the user's reference PDFs. [AGENTS.md](AGENTS.md) records the working rules:
 clear fundamentals and the user's quiet visual direction come before effects.
 
+The navbar's **About** link opens a separate `/about/` page in the same tab.
+Home and the DC mark return to `/`; About is also available in the phone Menu.
+Keep the current page indicated with an underline and `aria-current`. Navigation
+links and Contact retain at least 44px targets, including on touch tablets.
+
+The About page uses the user's supplied portrait, existing Lato typography and
+neutral charcoal background. Its short personal story draws on actual portfolio
+projects, without invented credentials or life events. The portrait is vertically
+centered beside the bio paragraphs on tablet and the full text column on desktop;
+on phones it follows the introduction and precedes the story. Preserve that alignment, natural square
+proportions and reserved image space. The two responsive WebP copies are resized
+and compressed from the supplied photo; the face and background are unaltered.
+See [the About implementation and validation record](docs/about-page-validation.md).
+
 The portfolio introduction sits directly on the continuous section background;
 the user rejected the separate dark rectangle behind the heading and summary.
 Keep 32px of space before the Explorer on phones and 40px from 640px upward,

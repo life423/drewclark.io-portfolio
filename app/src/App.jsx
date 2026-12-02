@@ -4,6 +4,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { FocusProvider } from './contexts/FocusContext';
 import { ANIMATION } from './styles/constants';
 import logger from './utils/logger';
+import { ABOUT_METADATA } from './content/about';
 // Layout and Hero are the above-the-fold content, so they ship in the main bundle:
 // lazy-loading them put an extra round trip in front of the first paint
 import Layout from './components/layout/Layout';
@@ -11,13 +12,16 @@ import Hero from './components/hero/Hero';
 
 // The projects section is below the fold and large, so it loads on its own
 const ProjectsContainer = lazy(() => import('./components/projects/ProjectsContainer'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/about';
 
 // Optimized loading fallback component with precomputed dimensions to prevent layout shifts
 const LoadingFallback = () => (
     <div className="p-8 flex justify-center items-center" style={{ minHeight: "200px" }}>
-        <div className="animate-pulse text-center" aria-busy="true" aria-live="polite">
-            <div className="h-6 w-32 bg-brandGray-700 rounded mb-3 mx-auto" style={{ height: "24px", width: "128px" }}></div>
-            <div className="h-4 w-48 bg-brandGray-700 rounded mx-auto" style={{ height: "16px", width: "192px" }}></div>
+        <div className="animate-pulse motion-reduce:animate-none text-center" role="status" aria-busy="true">
+            <span className="sr-only">Loading content…</span>
+            <div aria-hidden="true" className="h-6 w-32 bg-brandGray-700 rounded mb-3 mx-auto" style={{ height: "24px", width: "128px" }}></div>
+            <div aria-hidden="true" className="h-4 w-48 bg-brandGray-700 rounded mx-auto" style={{ height: "16px", width: "192px" }}></div>
         </div>
     </div>
 );
@@ -30,6 +34,19 @@ const logError = (error, errorInfo) => {
 // Main content component (memoized to prevent unnecessary re-renders)
 // Code split with separate chunks for above-the-fold and below-the-fold content
 const MainContent = React.memo(() => {
+    if (isAboutPage) {
+        return (
+            <ErrorBoundary onError={logError}>
+                <Suspense fallback={
+                    <div className="min-h-screen bg-brandGray-900" style={{ minHeight: '100svh', paddingTop: 'var(--site-nav-rest-height, 5rem)' }}>
+                        <LoadingFallback />
+                    </div>
+                }>
+                    <AboutPage />
+                </Suspense>
+            </ErrorBoundary>
+        );
+    }
     return (
         <main className='flex flex-col min-h-screen'>
             <ErrorBoundary onError={logError}>
@@ -62,6 +79,29 @@ const MainContent = React.memo(() => {
 MainContent.displayName = 'MainContent';
 
 export default function App() {
+    // Native page links keep routing predictable; update the dev-server head too.
+    // The production build emits the same metadata in /about/index.html.
+    useEffect(() => {
+        if (!isAboutPage) return;
+        document.title = ABOUT_METADATA.title;
+        const values = {
+            'meta[name="description"]': ABOUT_METADATA.description,
+            'meta[property="og:title"]': ABOUT_METADATA.title,
+            'meta[property="og:description"]': ABOUT_METADATA.description,
+            'meta[property="og:url"]': ABOUT_METADATA.url,
+            'meta[property="og:image"]': ABOUT_METADATA.image,
+            'meta[property="og:image:alt"]': ABOUT_METADATA.imageAlt,
+            'meta[property="og:image:width"]': '800',
+            'meta[property="og:image:height"]': '800',
+            'meta[name="twitter:title"]': ABOUT_METADATA.title,
+            'meta[name="twitter:description"]': ABOUT_METADATA.description,
+            'meta[name="twitter:image"]': ABOUT_METADATA.image,
+        };
+        Object.entries(values).forEach(([selector, content]) => {
+            document.querySelector(selector)?.setAttribute('content', content);
+        });
+        document.querySelector('link[rel="canonical"]')?.setAttribute('href', ABOUT_METADATA.url);
+    }, []);
     // Initialize module logger
     const appLogger = useMemo(() => logger.getLogger('App'), []);
     

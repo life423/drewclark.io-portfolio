@@ -2,6 +2,40 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import dotenv from 'dotenv'
+import { ABOUT_METADATA } from './src/content/about.js'
+
+function aboutPageHtml(html) {
+    const values = {
+        description: ABOUT_METADATA.description,
+        'og:title': ABOUT_METADATA.title,
+        'og:description': ABOUT_METADATA.description,
+        'og:url': ABOUT_METADATA.url,
+        'og:image': ABOUT_METADATA.image,
+        'og:image:alt': ABOUT_METADATA.imageAlt,
+        'og:image:width': '800',
+        'og:image:height': '800',
+        'twitter:title': ABOUT_METADATA.title,
+        'twitter:description': ABOUT_METADATA.description,
+        'twitter:image': ABOUT_METADATA.image,
+    }
+    let page = html.replace(/<title>[^<]*<\/title>/, `<title>${ABOUT_METADATA.title}</title>`)
+    for (const [name, content] of Object.entries(values)) {
+        page = page.replace(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), (_, start, end) => `${start}${content}${end}`)
+    }
+    page = page.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${ABOUT_METADATA.url}$2`)
+        .replace(/<link\b(?=[^>]*rel="preload")(?=[^>]*href="\/assets\/(?:sprout-mobile|portfolio-sprout-wide)\.webp")[^>]*>\s*/g, '')
+        .replace('</head>', '<link rel="preload" as="image" href="/images/drew-clark-800.webp" imagesrcset="/images/drew-clark-480.webp 480w, /images/drew-clark-800.webp 800w" imagesizes="(min-width: 60rem) 360px, (min-width: 48rem) 288px, (min-width: 25rem) 360px, calc(100vw - 2rem)" fetchpriority="high" />\n</head>')
+    page = page.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, open, source, close) => {
+        const data = JSON.parse(source)
+        data['@graph'].push({
+            '@type': 'AboutPage', '@id': ABOUT_METADATA.url, url: ABOUT_METADATA.url,
+            name: ABOUT_METADATA.title, description: ABOUT_METADATA.description,
+            mainEntity: { '@id': 'https://drewclark.io/#person' }, primaryImageOfPage: ABOUT_METADATA.image,
+        })
+        return `${open}${JSON.stringify(data)}${close}`
+    })
+    return page
+}
 
 // Load environment variables based on mode
 export default defineConfig(({ command, mode }) => {
@@ -38,6 +72,16 @@ export default defineConfig(({ command, mode }) => {
         },
         plugins: [
             react(),
+            {
+                name: 'about-page',
+                apply: 'build',
+                enforce: 'post',
+                generateBundle(_, bundle) {
+                    const home = bundle['index.html']
+                    if (!home || typeof home.source !== 'string') this.error('Missing index.html for the About page')
+                    this.emitFile({ type: 'asset', fileName: 'about/index.html', source: aboutPageHtml(home.source) })
+                },
+            },
             {
                 name: 'html-transform',
                 transformIndexHtml(html) {
