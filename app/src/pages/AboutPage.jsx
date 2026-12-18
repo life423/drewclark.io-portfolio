@@ -11,7 +11,7 @@ export default function AboutPage() {
                         Hi, I’m <span className='portfolio-heading-gradient'>Drew.</span>
                     </h1>
                     <p className='about-lede'>
-                        I build things I’m curious about. Then I keep going until they’re useful.
+                        I build things I’m curious about. Then I keep going <strong>until they’re useful.</strong>
                     </p>
                 </header>
 

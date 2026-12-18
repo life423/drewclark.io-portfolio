@@ -36,6 +36,11 @@ vertical alignment group so this balance follows actual text wrapping.
   mint fallback and forced-colors text color keep the name readable without
   gradient support. No additional heading animation is introduced.
   The user approved this selective name treatment in the local preview.
+- The introduction gives only “until they’re useful” a semibold, solid mint
+  emphasis. It draws attention to the outcome while keeping the rest of the
+  sentence regular and the H1 dominant. Existing line height, measure and
+  spacing remain; no extra decoration or motion was added. The mint uses the
+  established brandGreen.200 token (13.96:1 against the page background).
 - Tablet portrait is centered alongside the three bio paragraphs beneath
   the full-width introduction. Desktop centers it against the full text column.
   Phones place it between the introduction and story.
@@ -58,6 +63,13 @@ vertical alignment group so this balance follows actual text wrapping.
 
 ## Validation
 
+- The final introduction emphasis and real My Private Teacher screenshot pass
+  the production build and 20 focused cases across Chrome, Edge, Firefox and
+  WebKit. These cover About at 320/390/768/1440px and 200% text, all four case
+  studies at 390/768/1280px, and gallery fitting through ten breakpoint widths.
+  Phone, tablet and desktop About screenshots were inspected; the user's local
+  About preview showed the final text treatment. See
+  [the project-image record](my-private-teacher-screenshot.md) for provenance.
 - The approved heading refinement passes the production build and all 28 About
   cases in Chrome, Edge, Firefox and WebKit. Phone, tablet and desktop renders
   were inspected. The actual local preview was refreshed through native Home /
