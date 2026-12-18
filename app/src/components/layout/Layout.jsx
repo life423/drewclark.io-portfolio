@@ -14,6 +14,8 @@ export default function Layout({
     drawerOpen,
     toggleDrawer,
     progressBarVisible,
+    isAboutPage,
+    initialYear,
     children,
 }) {
     const [drawerReady, setDrawerReady] = useState(false)
@@ -44,6 +46,7 @@ export default function Layout({
                     drawerOpen={drawerOpen}
                     toggleDrawer={toggleDrawer}
                     progressBarVisible={progressBarVisible}
+                    isAboutPage={isAboutPage}
                 />
             </header>
 
@@ -62,7 +65,7 @@ export default function Layout({
                 {children}
             </main>
 
-            <Footer />
+            <Footer initialYear={initialYear} />
         </div>
     )
 }

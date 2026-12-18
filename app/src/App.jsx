@@ -12,8 +12,7 @@ import Hero from './components/hero/Hero';
 
 // The projects section is below the fold and large, so it loads on its own
 const ProjectsContainer = lazy(() => import('./components/projects/ProjectsContainer'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/about';
+const LazyAboutPage = lazy(() => import('./pages/AboutPage'));
 
 // Optimized loading fallback component with precomputed dimensions to prevent layout shifts
 const LoadingFallback = () => (
@@ -33,7 +32,7 @@ const logError = (error, errorInfo) => {
 
 // Main content component (memoized to prevent unnecessary re-renders)
 // Code split with separate chunks for above-the-fold and below-the-fold content
-const MainContent = React.memo(() => {
+const MainContent = React.memo(({ isAboutPage, AboutPageComponent = LazyAboutPage }) => {
     if (isAboutPage) {
         return (
             <ErrorBoundary onError={logError}>
@@ -42,7 +41,7 @@ const MainContent = React.memo(() => {
                         <LoadingFallback />
                     </div>
                 }>
-                    <AboutPage />
+                    <AboutPageComponent />
                 </Suspense>
             </ErrorBoundary>
         );
@@ -78,7 +77,8 @@ const MainContent = React.memo(() => {
 // Add display name for debugging
 MainContent.displayName = 'MainContent';
 
-export default function App() {
+export default function App({ pathname, AboutPageComponent, initialYear }) {
+    const isAboutPage = pathname.replace(/\/+$/, '') === '/about';
     // Native page links keep routing predictable; update the dev-server head too.
     // The production build emits the same metadata in /about/index.html.
     useEffect(() => {
@@ -146,8 +146,8 @@ export default function App() {
         <ErrorBoundary onError={logError}>
             <FocusProvider>
                 <Suspense fallback={<LoadingFallback />}>
-                    <Layout {...enhancedNavigationState}>
-                        <MainContent />
+                    <Layout {...enhancedNavigationState} isAboutPage={isAboutPage} initialYear={initialYear}>
+                        <MainContent isAboutPage={isAboutPage} AboutPageComponent={AboutPageComponent} />
                     </Layout>
                 </Suspense>
             </FocusProvider>
