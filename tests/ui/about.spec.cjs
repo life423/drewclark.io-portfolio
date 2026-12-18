@@ -8,7 +8,9 @@ const siteNav = page => page.getByRole('navigation').first();
 
 async function aboutReady(page, path = '/about/') {
     const response = await page.goto(path);
-    expect(response.ok()).toBe(true);
+    // Firefox can expose a valid 304 when revalidating the cached About document.
+    // The rendered-content checks below still verify that the page really loaded.
+    expect([200, 304], 'About should load or revalidate its cached document').toContain(response.status());
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Drew');
     await expect(page.locator('#hero-cta')).toHaveCount(0);

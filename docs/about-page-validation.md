@@ -51,6 +51,13 @@ vertical alignment group so this balance follows actual text wrapping.
 
 ## Validation
 
+- Release CI passed 320 Chrome/Edge/Firefox cases (three skipped), all 107
+  WebKit cases, and native Safari. Its one failure was the About helper
+  rejecting Firefox's HTTP 304 cache revalidation even though the trace and
+  screenshot showed the correct rendered page. The helper now accepts 200/304
+  and keeps every content/layout assertion. The affected Firefox scenario then
+  passed locally across phone, tablet, desktop and enlarged text. This was a
+  harness-only correction; application code was unchanged from that CI run.
 - Production Vite build and `git diff --check` pass. The new page, metadata module
   and About browser spec pass ESLint. The broader changed-file lint command still
   reports the established JSX-unused-import configuration issues and existing
