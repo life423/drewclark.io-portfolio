@@ -197,9 +197,9 @@
                 "label": "Live whiteboard and video"
             }
         ],
-        "image": "/projects/my-private-teacher-emerald.webp",
-        "imageWidth": 880,
-        "imageHeight": 1100,
-        "imageAlt": "Illustration of a tutor on video beside a phonics whiteboard, on a forest-green background"
+        "image": "/projects/my-private-teacher-letter-tiles.jpg",
+        "imageWidth": 1265,
+        "imageHeight": 712,
+        "imageAlt": "My Private Teacher’s live public letter-tile demo with cat assembled, an amber vowel tile and the word-chain controls"
     }
 ]

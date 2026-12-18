@@ -7,9 +7,11 @@ export default function AboutPage() {
             <div className='about-layout'>
                 <header className='about-intro'>
                     <p className='about-eyebrow'>About me</p>
-                    <h1 id='about-title' className='about-title'>Hi, I’m Drew.</h1>
+                    <h1 id='about-title' className='about-title'>
+                        Hi, I’m <span className='portfolio-heading-gradient'>Drew.</span>
+                    </h1>
                     <p className='about-lede'>
-                        I build things I’m curious about. Then I keep going until they’re useful.
+                        I build things I’m curious about. Then I keep going <strong>until they’re useful.</strong>
                     </p>
                 </header>
 

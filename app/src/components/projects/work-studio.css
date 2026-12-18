@@ -389,8 +389,8 @@ html.project-view-transition::view-transition-image-pair(project-art) {
     }
 }
 /* Show portrait subjects at a useful scale over an extended, softened edge. */
-.work-gallery-art:is(.work-gallery-art--arena, .work-gallery-art--lesson) { position: relative; isolation: isolate; }
-.work-gallery-art:is(.work-gallery-art--arena, .work-gallery-art--lesson)::before {
+.work-gallery-art--arena { position: relative; isolation: isolate; }
+.work-gallery-art--arena::before {
     content: '';
     position: absolute;
     inset: -18px;
@@ -399,7 +399,7 @@ html.project-view-transition::view-transition-image-pair(project-art) {
     filter: blur(15px);
     opacity: .60;
 }
-.work-gallery-art:is(.work-gallery-art--arena, .work-gallery-art--lesson) img {
+.work-gallery-art--arena img {
     object-fit: contain;
     mask-image: linear-gradient(to right,
         transparent calc(50% - var(--work-thumb-height) * .4),
@@ -408,9 +408,8 @@ html.project-view-transition::view-transition-image-pair(project-art) {
         transparent calc(50% + var(--work-thumb-height) * .4));
 }
 .work-gallery-art--arena img { transform: translateY(5%) scale(1.82); }
-.work-gallery-art--lesson { background: radial-gradient(ellipse at center, #124334, #0b201a); }
-.work-gallery-art--lesson::before { opacity: .38; }
-.work-gallery-art--lesson img { transform: scale(1.57); }
+.work-gallery-art--lesson { background: theme('colors.brandGray.900'); }
+.work-gallery-art--lesson img { object-fit: contain; }
 
 /* Position the angled band at the midpoint of Explorer bottom to footer top. */
 .work-studio-after-chat {

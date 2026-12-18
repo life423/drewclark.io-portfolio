@@ -50,6 +50,11 @@
     line-height: 1.5;
 }
 
+.about-lede strong {
+    color: theme('colors.brandGreen.200');
+    font-weight: 600;
+}
+
 .about-portrait {
     width: 100%;
     max-width: 22.5rem;
