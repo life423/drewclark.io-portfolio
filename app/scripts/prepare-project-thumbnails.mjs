@@ -18,9 +18,10 @@ const recipes = [
         wide: [615, 19, 818, 278], compact: [615, 19, 818, 364], panoramic: [615, 19, 818, 208],
     },
     {
-        id: 3, slug: 'ascend-avoid', source: 'ascend-avoid-best-emerald-master.png',
+        id: 3, slug: 'ascend-avoid', source: 'ascend-avoid-landscape-master.webp',
+        quality: 84,
         alt: 'Two emerald and teal Ascend-Avoid creatures colliding among green gems',
-        wide: [0, 430, 1122, 381], compact: [0, 420, 1122, 499], panoramic: [0, 490, 1122, 286],
+        wide: [0, 0, 2172, 724], compact: [270, 0, 1629, 724], panoramic: [0, 85, 2172, 553],
     },
     {
         id: 4, slug: 'my-private-teacher', source: 'my-private-teacher-letter-tiles.jpg',
@@ -41,7 +42,7 @@ for (const recipe of recipes) {
         const bytes = await sharp(path.join(app, 'public/projects', recipe.source))
             .extract({ left, top, width, height })
             .resize(format.width, format.height, { fit: 'cover' })
-            .webp({ quality: 90, effort: 6 })
+            .webp({ quality: recipe.quality || 90, effort: 6 })
             .toBuffer()
         const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8)
         const filename = `${recipe.slug}-card-${variant}-${hash}.webp`
