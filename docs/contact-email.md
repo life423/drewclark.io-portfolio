@@ -76,7 +76,9 @@ new message, and preservation of old messages. These use isolated temporary
 storage and simulated SMTP responses. No real email is sent, and a live MongoDB
 or mail provider has not been tested in this pass.
 
-The production build and 90 existing About/header Chrome/Edge/WebKit browser cases pass.
+The production build and 90 existing About/header Chrome/Edge/WebKit browser
+cases passed after integration. After strengthening the email action, the build
+and all 21 About cases passed again; the header-only rules were unchanged.
 The rendered local page was inspected at 390x844, 768x1024 and 1440x1000; portrait,
 native About navigation, Contact opening/initial focus and Escape closing were
 checked. The closed phone menu's React 18 `inert` attribute was corrected to a

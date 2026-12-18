@@ -1,3 +1,4 @@
+import { LuMail } from 'react-icons/lu'
 import '../styles/pages/about.css'
 
 export default function AboutPage() {
@@ -49,7 +50,10 @@ export default function AboutPage() {
                     </p>
                     <div className='about-actions'>
                         <a className='about-action about-action--primary' href='/#projects'>Explore my projects</a>
-                        <a className='about-action about-action--secondary' href='mailto:drew@drewclark.io'>Say hello by email</a>
+                        <a className='about-action about-action--secondary' href='mailto:drew@drewclark.io'>
+                            <LuMail className='about-action__icon' aria-hidden='true' />
+                            Say hello by email
+                        </a>
                     </div>
                 </div>
             </div>

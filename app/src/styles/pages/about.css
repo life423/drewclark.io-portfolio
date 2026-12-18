@@ -99,6 +99,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: .5rem;
     min-height: 3rem;
     max-width: 100%;
     border-radius: 9999px;
@@ -107,7 +108,7 @@
     line-height: 1.5;
     text-align: center;
     touch-action: manipulation;
-    transition: color 160ms ease-out, background-color 160ms ease-out;
+    transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
 }
 
 .about-action--primary {
@@ -117,19 +118,27 @@
 }
 
 .about-action--secondary {
-    padding-inline: .5rem;
-    color: theme('colors.brandGray.200');
-    text-decoration: underline;
-    text-underline-offset: .25em;
+    padding: .625rem 1.25rem;
+    border: 1px solid theme('colors.brandGreen.600');
+    background: color-mix(in srgb, theme('colors.brandGreen.900') 15%, theme('colors.brandGray.900'));
+    color: theme('colors.brandGreen.200');
 }
+
+.about-action__icon { width: 1.25rem; height: 1.25rem; flex: none; }
 
 @media (hover: hover) and (pointer: fine) {
     .about-action--primary:hover { background: theme('colors.brandGreen.300'); }
-    .about-action--secondary:hover { color: theme('colors.brandGreen.200'); }
+    .about-action--secondary:hover {
+        border-color: theme('colors.brandGreen.400');
+        background: color-mix(in srgb, theme('colors.brandGreen.900') 35%, theme('colors.brandGray.900'));
+    }
 }
 
 .about-action--primary:active { background: theme('colors.brandGreen.500'); }
-.about-action--secondary:active { color: theme('colors.brandGreen.300'); }
+.about-action--secondary:active {
+    border-color: theme('colors.brandGreen.300');
+    background: theme('colors.brandGreen.900');
+}
 .about-action:focus-visible {
     outline: 3px solid theme('colors.brandGreen.200');
     outline-offset: 4px;
@@ -155,10 +164,9 @@
     .about-portrait { grid-row: 1 / 4; }
 }
 
-@media (max-width: 24rem) {
-    .about-actions { align-items: stretch; }
-    .about-action--primary { width: 100%; }
-    .about-action--secondary { margin-inline: auto; }
+@media (max-width: 36rem) {
+    .about-actions { flex-direction: column; align-items: stretch; }
+    .about-action { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

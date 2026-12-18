@@ -17,6 +17,16 @@ vertical alignment group so this balance follows actual text wrapping.
 - Existing Lato, charcoal and mint tokens, constrained prose and one prominent
   project link. The email link explicitly says it opens email. No new effect or
   dependency is needed for this page.
+- The user found the plain underlined email link too weak. It now uses a mint
+  outlined pill with a decorative envelope from the existing icon set, matching
+  the primary action's 48px height. Hover, press and visible keyboard focus stay
+  within the existing palette; phones stack both actions at full width.
+  The 12px row gap matches the hero action group and the site's 4px rhythm;
+  horizontal actions use 16px. The keyboard outline extends 7px beyond a button,
+  reducing the visible gap to the neighboring button to 5px while focused.
+  The build and 21 About checks pass after this refinement, including phone,
+  tablet, desktop and enlarged text. Desktop and stacked-action renders were
+  inspected, and keyboard focus remains visible without horizontal overflow.
 - The personal copy uses the real virtual-tadpole and multiplayer projects as its
   distinctive detail. No invented qualifications, employment or life events.
 - Tablet portrait is centered alongside the three bio paragraphs beneath
