@@ -26,8 +26,9 @@ additional detail beyond its original source resolution.
 - CipherCraft: remove the screenshot's large empty outside canvas. Wide and
   compact crops show the app heading and cipher controls; the compact version
   also reaches the Message/Result headings.
-- Ascend-Avoid: crop the existing emerald illustration around the collision and
-  faces. The portrait source is not redrawn, stretched or blurred into side fill.
+- Ascend-Avoid: the user subsequently rejected the tight portrait crop. The
+  [landscape reframing](ascend-image-reframing.md) extends the illustrated arena
+  and keeps both complete characters visible in all three compositions.
 - My Private Teacher: crop the actual public demo around `cat` and the tile bank;
   the panoramic composition shows the word tiles alone. The empty outer canvas,
   site header and browser scrollbar are outside these crops.

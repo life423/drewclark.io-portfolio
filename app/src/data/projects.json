@@ -190,19 +190,19 @@
         "imagePosition": "top",
         "imageAlt": "Ascend-Avoid cover art: a red creature collides with a white spiked rival amid colorful gems in a neon space arena beneath the Ascend/Avoid title",
         "cardImage": {
-            "src": "/projects/ascend-avoid-card-wide-01828faa.webp",
+            "src": "/projects/ascend-avoid-card-wide-7a3f1226.webp",
             "width": 1320,
             "height": 448,
             "alt": "Two emerald and teal Ascend-Avoid creatures colliding among green gems",
             "sources": [
                 {
-                    "src": "/projects/ascend-avoid-card-panoramic-ab783490.webp",
+                    "src": "/projects/ascend-avoid-card-panoramic-61acfea6.webp",
                     "width": 1320,
                     "height": 336,
                     "media": "(min-width: 600px) and (max-width: 719px)"
                 },
                 {
-                    "src": "/projects/ascend-avoid-card-compact-4e0adf63.webp",
+                    "src": "/projects/ascend-avoid-card-compact-2b3724f6.webp",
                     "width": 1080,
                     "height": 480,
                     "media": "(max-width: 479px), (min-width: 720px) and (max-width: 1099px)"
