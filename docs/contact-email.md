@@ -6,16 +6,21 @@ The user requested a separate personal About page using their supplied portrait,
 and email whenever someone contacts them through the site. They confirmed the
 destination is `drew@drewclark.io`. The public MX records point to Google mail.
 
-The About page and notification implementation are local work on
-`codex/about-contact-email`. Neither is deployed by this change. The production
-Container App and local environment had no sending credentials when inspected.
-SMTP authentication and an actual inbox-delivery test remain required; code and
-mocked delivery checks alone do not establish that email works.
+The About page and notification implementation are on `codex/about-contact-email`.
+The user created a Google app password named `Portfolio Contact`. It is saved in
+the ignored local server configuration and GitHub's `CONTACT_SMTP_PASSWORD`
+deployment secret. The credential is never committed or displayed in logs.
+
+Google SMTP authentication was verified. A test sent through the running local
+contact endpoint was marked sent on its first attempt and found in the confirmed
+recipient's Gmail inbox. The test is labeled `Portfolio email setup test`; no
+visitor contact information was used. Hosted rollout must also check the deployed
+version, configured health state and receipt of a fresh production-form test.
 
 ## Setup
 
-Local `.env` has the non-secret Google SMTP settings prepared and an empty
-`SMTP_PASSWORD`. Use the mailbox's Google app password if the account permits
+Local `.env` has the Google SMTP settings and the user-created app password.
+For a fresh installation, use the mailbox's Google app password if the account permits
 it, or the credentials of an existing transactional SMTP service. Do not use a
 normal Google account password or paste secrets into chat.
 
@@ -73,8 +78,10 @@ storage-before-success, invalid/spam rejection, safe MIME headers, fixed
 recipient/sender, overlapping workers, retry persistence, abandoned-lease
 recovery, recipient rejection, unconfigured delivery, immediate delivery of a
 new message, and preservation of old messages. These use isolated temporary
-storage and simulated SMTP responses. No real email is sent, and a live MongoDB
-or mail provider has not been tested in this pass.
+storage and simulated SMTP responses. The automated tests send no real email and
+do not exercise a live MongoDB. Separately, real Google SMTP authentication,
+the local form's notification status and actual receipt in `drew@drewclark.io`
+were checked as described above.
 
 The production build and 90 existing About/header Chrome/Edge/WebKit browser
 cases passed after integration. After strengthening the email action, the build
