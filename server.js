@@ -16,6 +16,7 @@ dotenv.config()
 const apiRoutes = require('./api/routes')
 const config = require('./api/config')
 const { getDb, isMongoConfigured } = require('./api/db')
+const contactNotifications = require('./api/contact-notifications')
 
 // Initialize Express app
 const app = express()
@@ -144,6 +145,7 @@ app.get('*', (req, res) => {
 // Start the server - bind to 0.0.0.0 to allow external connections
 const HOST = '0.0.0.0'  // Always bind to all interfaces
 app.listen(PORT, HOST, () => {
+    contactNotifications.start()
     console.log(`Server running on ${HOST}:${PORT}`)
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`)
     console.log(

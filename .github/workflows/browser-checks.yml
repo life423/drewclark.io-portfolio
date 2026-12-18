@@ -31,6 +31,7 @@ jobs:
       - run: npx playwright install firefox
         timeout-minutes: 3
       - run: npm run build
+      - run: node --test tests/contact-notifications.test.cjs
       # The scrollbar regression uses headed Firefox: its headless harness
       # overrides every element's scrollbar-width with a UA !important rule.
       # Xvfb is already installed on the Ubuntu 24.04 runner image.

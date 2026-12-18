@@ -307,6 +307,13 @@ export default function ContactMessagesAdmin() {
                                         <div className="text-white whitespace-pre-wrap">
                                             {selectedMessage.message}
                                         </div>
+                                        {selectedMessage.notification && (
+                                            <p className="mt-4 text-sm text-brandGray-300">
+                                                {selectedMessage.notification.status === 'sent'
+                                                    ? 'Email notification sent.'
+                                                    : 'Email notification queued. The message is saved here.'}
+                                            </p>
+                                        )}
                                         
                                         <div className="mt-6">
                                             <button 

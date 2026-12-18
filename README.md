@@ -89,6 +89,20 @@ Start UI work with the [design-basics checklist](docs/design-basics.md), distill
 from the user's reference PDFs. [AGENTS.md](AGENTS.md) records the working rules:
 clear fundamentals and the user's quiet visual direction come before effects.
 
+The navbar's **About** link opens a separate `/about/` page in the same tab.
+Home and the DC mark return to `/`; About is also available in the phone Menu.
+Keep the current page indicated with an underline and `aria-current`. Navigation
+links and Contact retain at least 44px targets, including on touch tablets.
+
+The About page uses the user's supplied portrait, existing Lato typography and
+neutral charcoal background. Its short personal story draws on actual portfolio
+projects, without invented credentials or life events. The portrait is vertically
+centered beside the bio paragraphs on tablet and the full text column on desktop;
+on phones it follows the introduction and precedes the story. Preserve that alignment, natural square
+proportions and reserved image space. The two responsive WebP copies are resized
+and compressed from the supplied photo; the face and background are unaltered.
+See [the About implementation and validation record](docs/about-page-validation.md).
+
 The portfolio introduction sits directly on the continuous section background;
 the user rejected the separate dark rectangle behind the heading and summary.
 Keep 32px of space before the Explorer on phones and 40px from 640px upward,
@@ -234,6 +248,30 @@ browser testing remain necessary. See `docs/safari-ci.md` for the setup,
 ## Admin inbox
 
 Contact form messages are at `/admin`. Sign in with `ADMIN_PASSWORD`. The session is an HttpOnly cookie that lasts 8 hours, and five wrong passwords lock sign-in for 15 minutes.
+
+## Contact email notifications
+
+New contact submissions are saved in the inbox and queued for email to
+`drew@drewclark.io`. The request attempts delivery of its own message before
+returning; an SMTP failure leaves the saved message queued. The admin inbox
+shows whether the notification was sent or is waiting.
+
+For local development, see `.env.example`: set `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASSWORD`, and an authorized `CONTACT_EMAIL_FROM`. The
+recipient defaults to `drew@drewclark.io`; `CONTACT_EMAIL_TO` can override it
+for an isolated test environment. Credentials stay on the server. Use an app
+password or a sending-provider credential, not your normal mailbox password.
+
+The Azure deployment workflow reads the repository secret
+`CONTACT_SMTP_PASSWORD`. Optional repository variables `CONTACT_SMTP_HOST`,
+`CONTACT_SMTP_PORT`, `CONTACT_SMTP_USER`, and `CONTACT_EMAIL_FROM` select another
+SMTP service; otherwise it uses Google SMTP on port 465 as `drew@drewclark.io`.
+The password becomes an Azure Container Apps secret reference. No credential is
+included in the browser bundle or image. Node 20 or later is required.
+
+`/api/health` reports `components.contactEmail.status` as `configured` or
+`unconfigured`; this checks settings, not provider acceptance or inbox delivery.
+See [setup, retry behavior and verification limits](docs/contact-email.md).
 
 ## Deployment
 
