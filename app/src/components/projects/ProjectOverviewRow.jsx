@@ -41,16 +41,21 @@ function Thumbnail({ project }) {
     const image = project.cardImage?.src || project.image
     if (image) {
         return (
-            <img
-                src={image}
-                alt={project.cardImage?.alt || project.imageAlt || ''}
-                width={project.cardImage?.width || project.imageWidth || 560}
-                height={project.cardImage?.height || project.imageHeight || 350}
-                loading='lazy'
-                decoding='async'
-                className='h-full w-full object-cover'
-                style={{ objectPosition: project.cardImage ? 'center' : project.imagePosition || 'center' }}
-            />
+            <picture>
+                {project.cardImage?.sources?.map(source => (
+                    <source key={source.media} media={source.media} srcSet={source.src} width={source.width} height={source.height} />
+                ))}
+                <img
+                    src={image}
+                    alt={project.cardImage?.alt || project.imageAlt || ''}
+                    width={project.cardImage?.width || project.imageWidth || 560}
+                    height={project.cardImage?.height || project.imageHeight || 350}
+                    loading='lazy'
+                    decoding='async'
+                    className='h-full w-full object-cover'
+                    style={{ objectPosition: project.cardImage ? 'center' : project.imagePosition || 'center' }}
+                />
+            </picture>
         )
     }
     // Until a project has a screenshot: a quiet tile built from its first fact's icon
@@ -74,7 +79,6 @@ export default function ProjectOverviewRow({ project, index, onOpen }) {
     const extraPills = project.stack.length - MAX_PILLS
     const treatment = ART_TREATMENTS[project.id]
     const isCuda = treatment === 'dashboard'
-    const artSource = project.cardImage?.src || project.image
     return (
         <article
             className='work-gallery-card work-project-surface group relative'
@@ -84,7 +88,6 @@ export default function ProjectOverviewRow({ project, index, onOpen }) {
             <div
                 className={'work-gallery-art' + (treatment ? ' work-gallery-art--' + treatment : '')}
                 data-project-art
-                style={artSource ? { '--work-thumb-source': 'url("' + artSource + '")' } : undefined}
             >
                 <Thumbnail project={project} />
             </div>

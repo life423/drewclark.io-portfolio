@@ -50,7 +50,27 @@
                 "version": "v0.1.0-preview.2",
                 "url": "https://github.com/life423/CudaRL-Arena/releases/download/v0.1.0-preview.2/TadpolePondSetup.exe"
             }
-        ]
+        ],
+        "cardImage": {
+            "src": "/projects/cudarl-card-wide-a02e079d.webp",
+            "width": 1320,
+            "height": 448,
+            "alt": "CudaRL-Arena tadpole pond and live GPU training statistics",
+            "sources": [
+                {
+                    "src": "/projects/cudarl-card-panoramic-2bce054d.webp",
+                    "width": 1320,
+                    "height": 336,
+                    "media": "(min-width: 600px) and (max-width: 719px)"
+                },
+                {
+                    "src": "/projects/cudarl-card-compact-30689370.webp",
+                    "width": 1080,
+                    "height": 480,
+                    "media": "(max-width: 479px), (min-width: 720px) and (max-width: 1099px)"
+                }
+            ]
+        }
     },
     {
         "id": 2,
@@ -101,7 +121,27 @@
                 "version": "v2.0.0",
                 "url": "https://github.com/life423/polyalphabetic-and-caesar_cipher/releases/download/v2.0.0/ciphercraft-windows.zip"
             }
-        ]
+        ],
+        "cardImage": {
+            "src": "/projects/ciphercraft-card-wide-1161c0ee.webp",
+            "width": 1320,
+            "height": 448,
+            "alt": "CipherCraft interface with Caesar cipher and Encrypt and Decrypt controls",
+            "sources": [
+                {
+                    "src": "/projects/ciphercraft-card-panoramic-0307515a.webp",
+                    "width": 1320,
+                    "height": 336,
+                    "media": "(min-width: 600px) and (max-width: 719px)"
+                },
+                {
+                    "src": "/projects/ciphercraft-card-compact-443c0bc4.webp",
+                    "width": 1080,
+                    "height": 480,
+                    "media": "(max-width: 479px), (min-width: 720px) and (max-width: 1099px)"
+                }
+            ]
+        }
     },
     {
         "id": 3,
@@ -150,10 +190,24 @@
         "imagePosition": "top",
         "imageAlt": "Ascend-Avoid cover art: a red creature collides with a white spiked rival amid colorful gems in a neon space arena beneath the Ascend/Avoid title",
         "cardImage": {
-            "src": "/projects/ascend-avoid-best-emerald-master.png",
-            "width": 1122,
-            "height": 1402,
-            "alt": "Emerald-and-teal Ascend-Avoid illustration: two round creatures collide in a dark arena surrounded by green gems"
+            "src": "/projects/ascend-avoid-card-wide-01828faa.webp",
+            "width": 1320,
+            "height": 448,
+            "alt": "Two emerald and teal Ascend-Avoid creatures colliding among green gems",
+            "sources": [
+                {
+                    "src": "/projects/ascend-avoid-card-panoramic-ab783490.webp",
+                    "width": 1320,
+                    "height": 336,
+                    "media": "(min-width: 600px) and (max-width: 719px)"
+                },
+                {
+                    "src": "/projects/ascend-avoid-card-compact-4e0adf63.webp",
+                    "width": 1080,
+                    "height": 480,
+                    "media": "(max-width: 479px), (min-width: 720px) and (max-width: 1099px)"
+                }
+            ]
         }
     },
     {
@@ -200,6 +254,26 @@
         "image": "/projects/my-private-teacher-letter-tiles.jpg",
         "imageWidth": 1265,
         "imageHeight": 712,
-        "imageAlt": "My Private Teacher’s live public letter-tile demo with cat assembled, an amber vowel tile and the word-chain controls"
+        "imageAlt": "My Private Teacher’s live public letter-tile demo with cat assembled, an amber vowel tile and the word-chain controls",
+        "cardImage": {
+            "src": "/projects/my-private-teacher-card-wide-5f869673.webp",
+            "width": 1320,
+            "height": 448,
+            "alt": "My Private Teacher letter tiles spelling cat with an amber vowel",
+            "sources": [
+                {
+                    "src": "/projects/my-private-teacher-card-panoramic-e4feca97.webp",
+                    "width": 1320,
+                    "height": 336,
+                    "media": "(min-width: 600px) and (max-width: 719px)"
+                },
+                {
+                    "src": "/projects/my-private-teacher-card-compact-c707c3b7.webp",
+                    "width": 1080,
+                    "height": 480,
+                    "media": "(max-width: 479px), (min-width: 720px) and (max-width: 1099px)"
+                }
+            ]
+        }
     }
 ]

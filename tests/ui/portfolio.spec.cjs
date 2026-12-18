@@ -712,19 +712,17 @@ test('gallery artwork stays clipped to smaller full-card-width frames through re
             expect(clipping).toBe('hidden');
             const artwork = page.locator('.work-gallery-card img').nth(index), project = projects[index];
             await expect(artwork).toHaveAttribute('src', project.cardImage?.src || project.image);
-            if (project.imageFraming === 'cipher') {
-                expectCipherFraming(await imageGeometry(artwork), false);
-            } else {
-                expect(Math.abs(image.width - frame.width)).toBeLessThan(1);
-                expect(Math.abs(image.height - frame.height)).toBeLessThan(1);
-                expect(fit).toBe(project.id === 4 ? 'cover' : 'contain');
-                if (transform !== 'none') {
-                    const [scaleX, skewY, skewX, scaleY] = transform.slice(7, -1).split(',').map(Number);
-                    expect(scaleX).toBeCloseTo(scaleY, 4);
-                    expect(skewX).toBe(0);
-                    expect(skewY).toBe(0);
-                }
-            }
+            expect(Math.abs(image.width - frame.width)).toBeLessThan(1);
+            expect(Math.abs(image.height - frame.height)).toBeLessThan(1);
+            expect(fit).toBe('cover');
+            expect(transform).toBe('none');
+            await expect(artwork).toHaveCSS('mask-image', 'none');
+            const source = await artwork.evaluate((node, sources) =>
+                sources.find(source => window.matchMedia(source.media).matches), project.cardImage.sources);
+            const expected = source || project.cardImage;
+            await expect.poll(() => artwork.evaluate(node => ({
+                src: new URL(node.currentSrc).pathname, width: node.naturalWidth, height: node.naturalHeight,
+            }))).toEqual({ src: expected.src, width: expected.width, height: expected.height });
         }
         if (width >= 720) {
             expect(Math.abs(boxes[0].card.y - boxes[1].card.y)).toBeLessThan(1);
