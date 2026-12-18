@@ -1,5 +1,10 @@
 # Real My Private Teacher project image
 
+The user's later all-four-thumbnail request supersedes the gallery treatment
+below. [Prepared project thumbnails](project-card-images.md) records measured
+frames, source crops, responsive files and final verification. The original
+screenshot and natural case-study image remain unchanged.
+
 The user requested genuine product imagery in place of the illustrated laptop
 and tutor. The gallery and case study now share a browser screenshot captured
 directly from https://myprivateteacher.com/letter-tiles. The public interactive
