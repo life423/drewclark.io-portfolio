@@ -1,10 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
+import Root from './Root';
 import logger from './utils/logger';
-// Admin inbox lives in its own chunk, so regular visitors never download it
-const ContactMessagesAdmin = React.lazy(() => import('./components/admin/ContactMessagesAdmin'));
 
 // Create a module-specific logger
 const log = logger.getLogger('Main');
@@ -19,69 +17,25 @@ if ('serviceWorker' in navigator) {
     .catch(error => log.error('Service worker cleanup failed:', error));
 }
 
-// Create offline notification component
-const OfflineNotification = () => {
-  const [isOffline, setIsOffline] = React.useState(!navigator.onLine);
-  
-  React.useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
-    
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-  
-  if (!isOffline) return null;
-  
-  return (
-    <div style={{
-      position: 'fixed',
-      bottom: '1rem',
-      right: '1rem',
-      background: '#f56565',
-      color: 'white',
-      padding: '0.5rem 1rem',
-      borderRadius: '0.25rem',
-      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-      zIndex: 9999
-    }}>
-      You are currently offline. Some features may be limited.
-    </div>
+async function start() {
+  const container = document.getElementById('root');
+  const pathname = window.location.pathname;
+  const initialYear = Number(container.dataset.year) || new Date().getFullYear();
+  // Keep the generated HTML visible while the About module loads, then attach
+  // React to those nodes instead of replacing them with a loading placeholder.
+  const AboutPageComponent = pathname.replace(/\/+$/, '') === '/about'
+    ? (await import('./pages/AboutPage')).default
+    : undefined;
+  const content = (
+    <React.StrictMode>
+      <Root pathname={pathname} AboutPageComponent={AboutPageComponent} initialYear={initialYear} />
+    </React.StrictMode>
   );
-};
-
-// Simple routing to determine which component to render
-function Root() {
-  const path = window.location.pathname;
-  
-  // Check if we're on the admin messages page
-  if (path === '/admin-messages' || path === '/admin') {
-    return (
-      <>
-        <React.Suspense fallback={null}>
-          <ContactMessagesAdmin />
-        </React.Suspense>
-        <OfflineNotification />
-      </>
-    );
+  if (container.dataset.prerendered === 'about') {
+    ReactDOM.hydrateRoot(container, content);
+  } else {
+    ReactDOM.createRoot(container).render(content);
   }
-  
-  // Otherwise render the main app
-  return (
-    <>
-      <App />
-      <OfflineNotification />
-    </>
-  );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <Root />
-  </React.StrictMode>
-);
+start().catch(error => log.error('App startup failed:', error));

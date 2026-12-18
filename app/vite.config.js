@@ -1,10 +1,10 @@
-import { defineConfig, loadEnv } from 'vite'
+import { createServer, defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import dotenv from 'dotenv'
 import { ABOUT_METADATA } from './src/content/about.js'
 
-function aboutPageHtml(html) {
+function aboutPageHtml(html, { markup, year }, styles) {
     const values = {
         description: ABOUT_METADATA.description,
         'og:title': ABOUT_METADATA.title,
@@ -34,11 +34,16 @@ function aboutPageHtml(html) {
         })
         return `${open}${JSON.stringify(data)}${close}`
     })
+    if (!page.includes('<div id="root"></div>')) throw new Error('Missing About prerender outlet')
     return page
+        .replace('<div id="root"></div>', () => `<div id="root" data-prerendered="about" data-year="${year}">${markup}</div>`)
+        // Reserve the navbar's 44px targets + 40px padding before hydration.
+        .replace('<html ', '<html style="--site-nav-rest-height:5.25rem" ')
+        .replace('</head>', `${styles.map(href => `<link rel="stylesheet" crossorigin href="/${href}">`).join('\n')}\n</head>`)
 }
 
 // Load environment variables based on mode
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
     // Load env file based on `mode` in the current directory.
     // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
     const env = loadEnv(mode, process.cwd(), '')
@@ -76,10 +81,31 @@ export default defineConfig(({ command, mode }) => {
                 name: 'about-page',
                 apply: 'build',
                 enforce: 'post',
-                generateBundle(_, bundle) {
+                async generateBundle(_, bundle) {
                     const home = bundle['index.html']
                     if (!home || typeof home.source !== 'string') this.error('Missing index.html for the About page')
-                    this.emitFile({ type: 'asset', fileName: 'about/index.html', source: aboutPageHtml(home.source) })
+                    const aboutChunk = Object.values(bundle).find(file => file.type === 'chunk'
+                        && file.facadeModuleId?.replaceAll('\\', '/').endsWith('/pages/AboutPage.jsx'))
+                    const styles = [...(aboutChunk?.viteMetadata?.importedCss || [])]
+                    if (!styles.length) this.error('Missing About stylesheet for the prerender')
+                    // Transform the existing JSX at build time; no browser binary
+                    // or production rendering server is required.
+                    const renderer = await createServer({
+                        configFile: false,
+                        root: path.resolve(process.cwd(), 'src'),
+                        plugins: [react()],
+                        optimizeDeps: { noDiscovery: true, include: [] },
+                        server: { middlewareMode: true, hmr: false },
+                        appType: 'custom',
+                    })
+                    try {
+                        const { renderAbout } = await renderer.ssrLoadModule('/entry-prerender.jsx')
+                        const rendered = renderAbout()
+                        if (!rendered.markup.includes('id="about-title"')) this.error('About prerender did not produce its content')
+                        this.emitFile({ type: 'asset', fileName: 'about/index.html', source: aboutPageHtml(home.source, rendered, styles) })
+                    } finally {
+                        await renderer.close()
+                    }
                 },
             },
             {

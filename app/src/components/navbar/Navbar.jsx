@@ -7,8 +7,9 @@ import HorizontalProgressBar from '../progress/HorizontalProgressBar'
 import { getInterpolatedColor } from '../../components/utils/colorInterpolate'
 import EmailContactModal from '../drawer/EmailContactModal'
 
-export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = true }) {
-  const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/about'
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = true, isAboutPage = false }) {
   // Desktop 'Contact' link opens the same modal the mobile drawer uses
   const [isContactOpen, setIsContactOpen] = useState(false)
   const closeContact = useCallback(() => setIsContactOpen(false), [])
@@ -20,7 +21,7 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
   // Reserve the natural expanded header height before paint. Observe width,
   // font and safe-area changes; keep the reservation stable as the bar compacts
   // on scroll so changing its height cannot move the content underneath it.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (isScrolled || !navbarRef.current) return
     const navbar = navbarRef.current
     const updateHeight = () => {
@@ -224,7 +225,7 @@ export default function Navbar({ drawerOpen, toggleDrawer, progressBarVisible = 
         getInterpolatedColor={getInterpolatedColor}
       />
       {/* Portaled to <body>: the nav's transform and backdrop-filter would otherwise trap the modal's fixed positioning */}
-      {createPortal(
+      {typeof document !== 'undefined' && createPortal(
         <EmailContactModal isOpen={isContactOpen} onClose={closeContact} />,
         document.body
       )}

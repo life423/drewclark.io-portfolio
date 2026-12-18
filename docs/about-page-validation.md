@@ -12,6 +12,9 @@ vertical alignment group so this balance follows actual text wrapping.
 
 ## Implementation
 
+- The user subsequently approved build-time prerendering while preserving the
+  design. See [the implementation and checks](about-prerender.md): the initial
+  `/about/` response now contains the page content and its existing stylesheet.
 - Native `/about/` navigation, with Home and DC returning to `/`. The phone Menu
   includes Home, About and Blog. About has an underline and `aria-current`.
 - Existing Lato, charcoal and mint tokens, constrained prose and one prominent

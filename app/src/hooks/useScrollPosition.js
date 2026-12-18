@@ -10,7 +10,9 @@ import { scrollLockState } from './useLockBodyScroll'
 
 export default function useScrollPosition() {
     const [scrollInfo, setScrollInfo] = useState({
-        y: typeof window !== 'undefined' ? document.documentElement.scrollTop : 0,
+        // Hydration begins from the same state as the build-time render. The
+        // mount effect below recalculates restored scroll before interaction.
+        y: 0,
         direction: 'none',
         percent: 0
     })

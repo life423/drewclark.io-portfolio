@@ -4,7 +4,7 @@ import useIntersection from '../../hooks/useIntersection'
 import clsx from 'clsx'
 import './footer.css'
 
-export default function Footer() {
+export default function Footer({ initialYear = new Date().getFullYear() }) {
     const containerRef = useRef(null)
     const inView = useIntersection(containerRef, { threshold: 0.1 })
 
@@ -25,7 +25,10 @@ export default function Footer() {
         }
     }, [inView])
 
-    const currentYear = new Date().getFullYear()
+    // Reuse the generated year for hydration, then refresh it. A build from the
+    // previous year must not trigger a text mismatch on January 1.
+    const [currentYear, setCurrentYear] = useState(initialYear)
+    useEffect(() => { setCurrentYear(new Date().getFullYear()) }, [])
     const email = 'drew@drewclark.io'
 
     // Copy email to clipboard and show feedback briefly

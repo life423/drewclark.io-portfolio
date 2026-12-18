@@ -11,6 +11,7 @@ async function aboutReady(page, path = '/about/') {
     // Firefox can expose a valid 304 when revalidating the cached About document.
     // The rendered-content checks below still verify that the page really loaded.
     expect([200, 304], 'About should load or revalidate its cached document').toContain(response.status());
+    await expect(page.locator('#root')).toHaveAttribute('data-ready', 'true');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Drew');
     await expect(page.locator('#hero-cta')).toHaveCount(0);
@@ -28,27 +29,39 @@ async function noOverflow(page) {
 }
 
 test('About has a direct address and native navigation survives refresh, history and Home links', async ({ page, context }) => {
+    const errors = [];
+    const onError = error => errors.push(error.message);
+    const onConsole = message => { if (message.type() === 'error') errors.push(message.text()); };
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await homeReady(page);
     const aboutLink = siteNav(page).getByRole('link', { name: 'About', exact: true });
     await expect(aboutLink).toHaveAttribute('href', '/about/');
-    // Keep a slow About chunk pending long enough to exercise the meaningful
-    // loading state without delaying the real network or relying on a timer.
+    // The complete styled page must remain readable before its JS arrives.
+    // Once released, React must reuse the prerendered heading, not replace it.
     let releaseModule;
     const moduleGate = new Promise(resolve => { releaseModule = resolve; });
     const modulePattern = /\/assets\/AboutPage-[^/]+\.js$/;
     await page.route(modulePattern, async route => { await moduleGate; await route.continue(); });
+    let staticHeading;
     try {
         await aboutLink.click({ noWaitAfter: true });
-        const loading = page.getByRole('status');
-        await expect(loading).toContainText('Loading content');
+        const heading = page.locator('#about-title');
+        await expect(heading).toBeVisible();
+        staticHeading = await heading.elementHandle();
+        page.on('pageerror', onError);
+        page.on('console', onConsole);
+        await expect(page.locator('.about-story')).toContainText('I’m happiest somewhere');
+        await expect(page.locator('.about-story')).toHaveCSS('font-size', '18px');
+        await expect(page.getByRole('link', { name: 'Say hello by email', exact: true })).toHaveAttribute('href', 'mailto:drew@drewclark.io');
+        await expect(page.getByRole('status')).toHaveCount(0);
         await expect(siteNav(page).getByRole('link', { name: 'Home', exact: true })).toBeVisible();
         await expect.poll(() => page.getByRole('contentinfo').evaluate(node =>
             node.getBoundingClientRect().top - document.documentElement.clientHeight)).toBeGreaterThanOrEqual(-1);
-        expect(await loading.evaluate(node => node.getAnimations({ subtree: true })
-            .some(animation => animation.effect.getTiming().iterations === Infinity))).toBe(false);
+        // Starting hydration after a reader has scrolled must still reuse the
+        // same HTML rather than produce a server/client navbar mismatch.
+        await page.locator('.about-actions').scrollIntoViewIfNeeded();
     } finally {
         releaseModule();
     }
@@ -56,6 +69,16 @@ test('About has a direct address and native navigation survives refresh, history
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Drew');
     await expect(siteNav(page).getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(portrait(page)).toBeVisible();
+    await expect(page.locator('#root')).toHaveAttribute('data-ready', 'true');
+    await siteNav(page).getByRole('button', { name: 'Contact', exact: true }).click();
+    const contact = page.getByRole('dialog', { name: 'Get in Touch', exact: true });
+    await expect(contact).toBeVisible();
+    expect(await staticHeading.evaluate(node => node.isConnected)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(contact).toBeHidden();
+    expect(errors).toEqual([]);
+    page.off('pageerror', onError);
+    page.off('console', onConsole);
     expect(context.pages()).toHaveLength(1);
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Drew');
@@ -71,6 +94,72 @@ test('About has a direct address and native navigation survives refresh, history
     await siteNav(page).getByRole('link', { name: 'DC', exact: true }).click();
     expect(new URL(page.url()).pathname).toBe('/');
     await homeReady(page);
+});
+
+test('About serves the complete styled biography and native links without JavaScript', async ({ browser, baseURL }, info) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    try {
+        const page = await context.newPage();
+        // Fetch the raw response independently of browser revalidation: Firefox
+        // can report 304 documents whose cached body Playwright cannot expose.
+        const rawResponse = await context.request.get('/about/');
+        expect(rawResponse.ok()).toBe(true);
+        const html = await rawResponse.text();
+        expect(html).toContain('data-prerendered="about"');
+        expect(html).toContain('I’m happiest somewhere');
+        expect(html).toContain('mailto:drew@drewclark.io');
+        for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+            await page.setViewportSize({ width, height });
+            const response = await page.goto('/about/');
+            expect([200, 304]).toContain(response.status());
+            await expect(page.locator('#about-title')).toHaveText('Hi, I’m Drew.');
+            await expect(page.locator('.about-story p')).toHaveCount(3);
+            await expect(page.locator('.about-story')).toHaveCSS('font-size', '18px');
+            await expect(page.locator('.about-lede strong')).toHaveCSS('color', 'rgb(167, 243, 208)');
+            await expect(page.getByRole('link', { name: 'Explore my projects', exact: true })).toHaveAttribute('href', '/#projects');
+            await expect(page.getByRole('link', { name: 'Say hello by email', exact: true })).toHaveAttribute('href', 'mailto:drew@drewclark.io');
+            await expect(siteNav(page).getByRole('link', { name: 'DC', exact: true })).toHaveAttribute('href', '/');
+            await expect(portrait(page)).toBeVisible();
+            await expect.poll(() => portrait(page).evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+            const clearance = await page.locator('.about-eyebrow').evaluate(node =>
+                node.getBoundingClientRect().top - document.querySelector('header nav').getBoundingClientRect().bottom);
+            expect(clearance).toBeGreaterThanOrEqual(0);
+            await noOverflow(page);
+            await page.screenshot({ path: info.outputPath(`prerender-nojs-${width}.png`) });
+        }
+    } finally {
+        await context.close();
+    }
+});
+
+test('About hydrates an older build year without replacing the page', async ({ page }) => {
+    const currentYear = new Date().getFullYear();
+    const buildYear = currentYear - 1;
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.route('**/about/', async route => {
+        const response = await route.fetch();
+        const body = (await response.text())
+            .replace(/data-year="\d{4}"/, `data-year="${buildYear}"`)
+            .replace(/© <!-- -->\d{4}<!-- --> Drew Clark/, `© <!-- -->${buildYear}<!-- --> Drew Clark`);
+        await route.fulfill({ response, body });
+    });
+    await aboutReady(page);
+    await expect(page.locator('#root')).toHaveAttribute('data-year', String(buildYear));
+    await expect(page.getByRole('contentinfo')).toContainText(`© ${currentYear} Drew Clark`);
+    expect(errors).toEqual([]);
+});
+
+test('admin routes retain their separate client-rendered sign-in screen', async ({ page }) => {
+    await page.route('**/api/admin/session', route => route.fulfill({ json: { authenticated: false } }));
+    for (const path of ['/admin', '/admin-messages']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { name: 'Admin sign in', exact: true })).toBeVisible();
+        await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+        await expect(page.locator('#about-title')).toHaveCount(0);
+        await expect(page.locator('#root')).not.toHaveAttribute('data-prerendered', 'about');
+    }
 });
 
 test('the phone menu exposes Home, About and Blog as independent comfortable links', async ({ page, context }) => {
