@@ -13,11 +13,20 @@ included. The browser JPEG is used directly. Explicit intrinsic dimensions
 reserve the correct landscape ratio; alt text identifies the actual demo.
 
 The portrait-specific zoom, feathered mask and blurred backdrop are now scoped
-to the Ascend-Avoid artwork. The lesson screenshot uses `object-fit: contain`
-over the existing charcoal token so controls stay visible without distortion.
+to the Ascend-Avoid artwork. After the user rejected black side bars, the gallery
+uses a centered `object-fit: cover` crop. A 3% uniform edge trim removes the
+captured browser scrollbar. The real tiles fill the responsive card without
+stretching. The case study continues to show the complete source screenshot at
+its natural ratio.
 
 ## Verification and review
 
+- The no-side-bar refinement passes the production build, diff check and 16
+  focused Chrome/Edge/Firefox/WebKit cases. Gallery fitting covers 12 widths up
+  to 1920px; all four case-study images/navigation are checked at 390/768/1440px.
+  Actual gallery renders at 390 × 844, 768 × 1024 and 1440 × 900 were inspected:
+  the screenshot fills the frame, its scrollbar is trimmed, and the central
+  word and tile bank stay visible without distortion or horizontal overflow.
 - Production build and `git diff --check` pass.
 - 20 focused browser cases pass across Chrome, Edge, Firefox and WebKit:
   responsive artwork/navigation at 390 × 844, 768 × 1024 and 1280 × 800;
