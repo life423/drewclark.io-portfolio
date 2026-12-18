@@ -29,6 +29,13 @@ vertical alignment group so this balance follows actual text wrapping.
   inspected, and keyboard focus remains visible without horizontal overflow.
 - The personal copy uses the real virtual-tadpole and multiplayer projects as its
   distinctive detail. No invented qualifications, employment or life events.
+- The user asked for the H1 to relate more closely to the landing-page H1.
+  Both use the same static mint/green/blue name-gradient token and Lato bold.
+  About keeps the greeting white and applies the gradient only to “Drew.”,
+  preserving its existing size, portrait alignment and personal tone. A solid
+  mint fallback and forced-colors text color keep the name readable without
+  gradient support. No additional heading animation is introduced.
+  The user approved this selective name treatment in the local preview.
 - Tablet portrait is centered alongside the three bio paragraphs beneath
   the full-width introduction. Desktop centers it against the full text column.
   Phones place it between the introduction and story.
@@ -51,6 +58,13 @@ vertical alignment group so this balance follows actual text wrapping.
 
 ## Validation
 
+- The approved heading refinement passes the production build and all 28 About
+  cases in Chrome, Edge, Firefox and WebKit. Phone, tablet and desktop renders
+  were inspected. The actual local preview was refreshed through native Home /
+  About navigation, and both name spans had the same computed gradient. Sampling
+  the gradient over the About charcoal gives a minimum 8.27:1 contrast; the
+  white greeting retains its earlier contrast. Forced-colors fallback is
+  implemented but was not independently visually checked in this refinement.
 - Release CI passed 320 Chrome/Edge/Firefox cases (three skipped), all 107
   WebKit cases, and native Safari. Its one failure was the About helper
   rejecting Firefox's HTTP 304 cache revalidation even though the trace and

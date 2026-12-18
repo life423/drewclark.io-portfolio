@@ -4,6 +4,7 @@
 /* Font variables - centralizes font-related properties for easier maintenance */
 :root {
   --portfolio-emerald-gradient: linear-gradient(85deg, #064E3B 0%, #10B981 70%, #34D399 100%);
+  --portfolio-heading-gradient: linear-gradient(90deg, theme('colors.brandGreen.300'), theme('colors.brandGreen.200'), theme('colors.brandBlue.400'));
   --font-lato: 'Lato', sans-serif;
   --font-weight-light: 300;
   --font-weight-regular: 400;
@@ -30,6 +31,23 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* The same name treatment connects the landing and About headings. */
+.portfolio-heading-gradient {
+  display: inline-block;
+  color: theme('colors.brandGreen.200');
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .portfolio-heading-gradient {
+    background-image: var(--portfolio-heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .portfolio-heading-gradient { background-image: none; color: CanvasText; }
+}
 
 /* Apply global font settings */
 @layer base {

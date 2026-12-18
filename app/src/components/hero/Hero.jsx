@@ -157,8 +157,7 @@ export default function Hero() {
                     {/* Removed the gray background span element that was causing the horizontal bar */}
                     <h1 className='relative text-4xl md:text-6xl font-bold'>
                         <span
-                            className='inline-block bg-clip-text text-transparent bg-gradient-to-r 
-                             from-brandGreen-300 via-brandGreen-200 to-brandBlue-400'
+                            className='portfolio-heading-gradient'
                         >
                             Drew Clark
                         </span>
