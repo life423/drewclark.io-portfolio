@@ -32,7 +32,7 @@ function fromDoc({ _id, ...rest }) {
 }
 
 // ─── Local file (development fallback) ─────────────────────────────────────
-const CONTACT_DIR = path.join(__dirname, '..', 'data', 'contact');
+const CONTACT_DIR = process.env.CONTACT_DATA_DIR || path.join(__dirname, '..', 'data', 'contact');
 const MESSAGES_FILE = path.join(CONTACT_DIR, 'messages.json');
 
 function readFile() {
@@ -68,6 +68,7 @@ async function addMessage(name, email, message) {
         message,
         timestamp: new Date(),
         read: false,
+        notification: { status: 'pending', attempts: 0, nextAttemptAt: new Date() },
     };
     if (useMongo) {
         const collection = await getCollection();
@@ -78,6 +79,50 @@ async function addMessage(name, email, message) {
         writeFile(messages);
     }
     return fromDoc(doc);
+}
+
+// A short lease prevents two app instances from sending the same queued message.
+// A crashed worker's lease expires so another instance can recover the job.
+async function claimPendingNotification(id) {
+    const now = new Date();
+    const leaseToken = crypto.randomBytes(16).toString('hex');
+    const leaseUntil = new Date(now.getTime() + 120000);
+    if (useMongo) {
+        const collection = await getCollection();
+        const doc = await collection.findOneAndUpdate({ ...(id ? { _id: String(id) } : {}), $or: [
+            { 'notification.status': 'pending', 'notification.nextAttemptAt': { $lte: now } },
+            { 'notification.status': 'sending', 'notification.leaseUntil': { $lte: now } },
+        ] }, {
+            $set: { 'notification.status': 'sending', 'notification.leaseToken': leaseToken, 'notification.leaseUntil': leaseUntil },
+            $inc: { 'notification.attempts': 1 },
+        }, { sort: { timestamp: 1 }, returnDocument: 'after' });
+        return doc ? fromDoc(doc) : null;
+    }
+    const messages = readFile();
+    const doc = messages.find(({ id: messageId, notification: n }) => (!id || messageId === id) && n && (
+        (n.status === 'pending' && new Date(n.nextAttemptAt) <= now) ||
+        (n.status === 'sending' && new Date(n.leaseUntil) <= now)
+    ));
+    if (!doc) return null;
+    doc.notification = { ...doc.notification, status: 'sending', leaseToken,
+        leaseUntil: leaseUntil.toISOString(), attempts: doc.notification.attempts + 1 };
+    writeFile(messages);
+    return doc;
+}
+
+async function finishNotification(id, leaseToken, notification) {
+    if (useMongo) {
+        const collection = await getCollection();
+        const result = await collection.updateOne({ _id: String(id), 'notification.leaseToken': leaseToken },
+            { $set: { notification } });
+        return result.matchedCount === 1;
+    }
+    const messages = readFile();
+    const doc = messages.find(item => item.id === id && item.notification?.leaseToken === leaseToken);
+    if (!doc) return false;
+    doc.notification = notification;
+    writeFile(messages);
+    return true;
 }
 
 async function markMessageRead(id, isRead = true) {
@@ -116,4 +161,6 @@ module.exports = {
     addMessage,
     markMessageRead,
     deleteMessage,
+    claimPendingNotification,
+    finishNotification,
 };

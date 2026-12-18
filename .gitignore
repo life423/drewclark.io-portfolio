@@ -20,6 +20,7 @@ playwright-report/
 local.settings.json
 .env
 .env.*
+!.env.example
 
 # Production build directories
 dist/

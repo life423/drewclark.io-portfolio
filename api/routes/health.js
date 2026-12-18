@@ -4,6 +4,7 @@
 const express = require('express');
 const router = express.Router();
 const config = require('../config');
+const contactNotifications = require('../contact-notifications');
 
 /**
  * GET /api/health: overall status, for uptime checks
@@ -17,6 +18,7 @@ router.get('/', (req, res) => {
     uptime: Math.floor(process.uptime()),
     components: {
       api: { status: 'healthy' },
+      contactEmail: { status: contactNotifications.isConfigured() ? 'configured' : 'unconfigured' },
       openai: {
         status: config.openAiApiKey ? 'configured' : 'unconfigured',
         model: config.chat.model

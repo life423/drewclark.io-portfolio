@@ -81,6 +81,26 @@ jobs:
             ADMIN_PASSWORD=secretref:admin-password
             APP_VERSION=${{ github.sha }}
 
+      - name: Configure contact email when sending credentials are available
+        env:
+          SMTP_PASSWORD: ${{ secrets.CONTACT_SMTP_PASSWORD }}
+          SMTP_HOST: ${{ vars.CONTACT_SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ vars.CONTACT_SMTP_PORT || '465' }}
+          SMTP_USER: ${{ vars.CONTACT_SMTP_USER || 'drew@drewclark.io' }}
+          CONTACT_EMAIL_FROM: ${{ vars.CONTACT_EMAIL_FROM || 'drew@drewclark.io' }}
+          CONTACT_EMAIL_TO: drew@drewclark.io
+        run: |
+          if [ -z "$SMTP_PASSWORD" ]; then
+            echo "Contact email is not configured by this workflow: CONTACT_SMTP_PASSWORD is missing."
+            exit 0
+          fi
+          az containerapp secret set -n "$APP_NAME" -g "$RESOURCE_GROUP" --output none \
+            --secrets "contact-smtp-password=$SMTP_PASSWORD"
+          az containerapp update -n "$APP_NAME" -g "$RESOURCE_GROUP" --output none --set-env-vars \
+            "SMTP_HOST=$SMTP_HOST" "SMTP_PORT=$SMTP_PORT" "SMTP_USER=$SMTP_USER" \
+            "CONTACT_EMAIL_FROM=$CONTACT_EMAIL_FROM" "CONTACT_EMAIL_TO=$CONTACT_EMAIL_TO" \
+            "SMTP_PASSWORD=secretref:contact-smtp-password"
+
       # A healthy response alone isn't proof: an older container can answer too.
       # Require exactly one container on the image just built, and the public
       # site answering with this commit.

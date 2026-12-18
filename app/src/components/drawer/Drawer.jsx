@@ -107,7 +107,7 @@ const Drawer = memo(function Drawer({ isOpen, onClose }) {
                         : 'opacity-0 pointer-events-none'
                 )}
                 onClick={onClose}
-                inert={true}
+                inert=''
             />
 
             {/* Sliding Drawer with improved accessibility */}
@@ -116,7 +116,7 @@ const Drawer = memo(function Drawer({ isOpen, onClose }) {
                 role='dialog'
                 aria-modal='true'
                 aria-labelledby='drawer-title'
-                inert={!isOpen}
+                inert={!isOpen ? '' : undefined}
                 tabIndex={-1}
                 className={clsx(
                     'fixed inset-y-0 left-0 z-[999]',

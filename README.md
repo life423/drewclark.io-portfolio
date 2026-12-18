@@ -249,6 +249,30 @@ browser testing remain necessary. See `docs/safari-ci.md` for the setup,
 
 Contact form messages are at `/admin`. Sign in with `ADMIN_PASSWORD`. The session is an HttpOnly cookie that lasts 8 hours, and five wrong passwords lock sign-in for 15 minutes.
 
+## Contact email notifications
+
+New contact submissions are saved in the inbox and queued for email to
+`drew@drewclark.io`. The request attempts delivery of its own message before
+returning; an SMTP failure leaves the saved message queued. The admin inbox
+shows whether the notification was sent or is waiting.
+
+For local development, see `.env.example`: set `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASSWORD`, and an authorized `CONTACT_EMAIL_FROM`. The
+recipient defaults to `drew@drewclark.io`; `CONTACT_EMAIL_TO` can override it
+for an isolated test environment. Credentials stay on the server. Use an app
+password or a sending-provider credential, not your normal mailbox password.
+
+The Azure deployment workflow reads the repository secret
+`CONTACT_SMTP_PASSWORD`. Optional repository variables `CONTACT_SMTP_HOST`,
+`CONTACT_SMTP_PORT`, `CONTACT_SMTP_USER`, and `CONTACT_EMAIL_FROM` select another
+SMTP service; otherwise it uses Google SMTP on port 465 as `drew@drewclark.io`.
+The password becomes an Azure Container Apps secret reference. No credential is
+included in the browser bundle or image. Node 20 or later is required.
+
+`/api/health` reports `components.contactEmail.status` as `configured` or
+`unconfigured`; this checks settings, not provider acceptance or inbox delivery.
+See [setup, retry behavior and verification limits](docs/contact-email.md).
+
 ## Deployment
 
 Pushes to `main` build the Docker image and deploy it to Azure Container Apps (`.github/workflows/landingpage-AutoDeployTrigger-*.yml`). No secrets are baked into the image. On every deploy the workflow copies the `OPENAI_API_KEY`, `MONGODB_URI` and `ADMIN_PASSWORD` repository secrets into the Container App's secrets, deploys the new image with them as environment variables, and then confirms the app runs a single container on that image and that the public site reports the new commit from `/api/health`.

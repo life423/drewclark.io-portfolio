@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const contactHandler = require('./contact-handler')
+const contactNotifications = require('./contact-notifications')
 const adminAuth = require('./adminAuth')
 const { rateLimit } = require('express-rate-limit')
 const config = require('./config')
@@ -74,7 +75,10 @@ router.post('/contact', contactLimiter, contactDailyLimiter, async (req, res) =>
             return res.status(400).json({ error: 'Please enter a valid email address.' })
         }
 
-        await contactHandler.addMessage(name.trim(), email.trim(), message.trim())
+        const saved = await contactHandler.addMessage(name.trim(), email.trim(), message.trim())
+        // Attempt this message before completing the request, including on scale-to-zero hosts.
+        // Delivery trouble remains queued and never discards an accepted contact message.
+        await contactNotifications.flush(saved.id)
         res.status(200).json({ success: true })
     } catch (error) {
         console.error('Contact submission error:', error)
