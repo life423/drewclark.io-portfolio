@@ -79,6 +79,7 @@ export default function ProjectOverviewRow({ project, index, onOpen }) {
     const extraPills = project.stack.length - MAX_PILLS
     const treatment = ART_TREATMENTS[project.id]
     const isCuda = treatment === 'dashboard'
+    const naturalFrame = project.cardImage?.frame === 'natural'
     return (
         <article
             className='work-gallery-card work-project-surface group relative'
@@ -86,8 +87,9 @@ export default function ProjectOverviewRow({ project, index, onOpen }) {
         >
             {/* Thumbnail */}
             <div
-                className={'work-gallery-art' + (treatment ? ' work-gallery-art--' + treatment : '')}
+                className={'work-gallery-art' + (treatment ? ' work-gallery-art--' + treatment : '') + (naturalFrame ? ' work-gallery-art--natural' : '')}
                 data-project-art
+                style={naturalFrame ? { aspectRatio: `${project.cardImage.width} / ${project.cardImage.height}` } : undefined}
             >
                 <Thumbnail project={project} />
             </div>

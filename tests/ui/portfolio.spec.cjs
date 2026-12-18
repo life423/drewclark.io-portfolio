@@ -367,7 +367,9 @@ test('balanced four-card gallery beneath a full-width top Explorer at 1440px', a
     });
     const { intro, rail, composer, cards, viewport } = await getLayout();
     expect(cards).toHaveLength(4);
-    expect(cards.every(card => Math.abs(card.width - cards[0].width) < 1 && Math.abs(card.height - cards[0].height) < 1)).toBe(true);
+    expect(cards.every(card => Math.abs(card.width - cards[0].width) < 1)).toBe(true);
+    expect(Math.abs(cards[0].height - cards[1].height)).toBeLessThan(1);
+    expect(Math.abs(cards[2].height - cards[3].height)).toBeLessThan(1);
     expect(Math.abs(cards[0].y - cards[1].y)).toBeLessThan(1);
     expect(Math.abs(cards[2].y - cards[3].y)).toBeLessThan(1);
     expect(cards[2].y).toBeGreaterThan(cards[0].bottom);
@@ -706,11 +708,18 @@ test('gallery artwork stays clipped to smaller full-card-width frames through re
         expect(boxes).toHaveLength(4);
         for (const [index, { card, frame, image, fit, clipping, transform, corner }] of boxes.entries()) {
             expect(Math.abs(frame.width - card.width)).toBeLessThan(1);
-            expect(frame.height).toBeGreaterThanOrEqual(145);
-            expect(frame.height).toBeLessThanOrEqual(224);
+            const project = projects[index];
+            if (project.cardImage.frame === 'natural') {
+                // Matching the source aspect is what prevents screenshot content
+                // being cut off, rather than merely checking object-fit.
+                expect(Math.abs(frame.width / frame.height - project.cardImage.width / project.cardImage.height)).toBeLessThan(0.001);
+            } else {
+                expect(frame.height).toBeGreaterThanOrEqual(145);
+                expect(frame.height).toBeLessThanOrEqual(224);
+            }
             expect(corner).toBe('16px');
             expect(clipping).toBe('hidden');
-            const artwork = page.locator('.work-gallery-card img').nth(index), project = projects[index];
+            const artwork = page.locator('.work-gallery-card img').nth(index);
             await expect(artwork).toHaveAttribute('src', project.cardImage?.src || project.image);
             expect(Math.abs(image.width - frame.width)).toBeLessThan(1);
             expect(Math.abs(image.height - frame.height)).toBeLessThan(1);
