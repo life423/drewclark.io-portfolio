@@ -409,7 +409,9 @@ html.project-view-transition::view-transition-image-pair(project-art) {
 }
 .work-gallery-art--arena img { transform: translateY(5%) scale(1.82); }
 .work-gallery-art--lesson { background: theme('colors.brandGray.900'); }
-.work-gallery-art--lesson img { object-fit: contain; }
+/* Fill the responsive card with the real tool. The slight edge trim removes
+   the captured browser scrollbar while keeping the central tiles in view. */
+.work-gallery-art--lesson img { object-fit: cover; transform: scale(1.03); }
 
 /* Position the angled band at the midpoint of Explorer bottom to footer top. */
 .work-studio-after-chat {

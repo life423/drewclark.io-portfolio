@@ -693,7 +693,7 @@ test('gallery artwork stays clipped to smaller full-card-width frames through re
         await imageLoaded(image);
     }
     await page.mouse.move(0, 0);
-    for (const width of [390, 639, 640, 719, 720, 768, 930, 1099, 1100, 1126]) {
+    for (const width of [390, 639, 640, 719, 720, 768, 930, 1099, 1100, 1126, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const boxes = await page.locator('.work-gallery-card').evaluateAll(cards => cards.map(card => {
             const rect = node => node.getBoundingClientRect().toJSON();
@@ -717,7 +717,7 @@ test('gallery artwork stays clipped to smaller full-card-width frames through re
             } else {
                 expect(Math.abs(image.width - frame.width)).toBeLessThan(1);
                 expect(Math.abs(image.height - frame.height)).toBeLessThan(1);
-                expect(fit).toBe('contain');
+                expect(fit).toBe(project.id === 4 ? 'cover' : 'contain');
                 if (transform !== 'none') {
                     const [scaleX, skewY, skewX, scaleY] = transform.slice(7, -1).split(',').map(Number);
                     expect(scaleX).toBeCloseTo(scaleY, 4);
