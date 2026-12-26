@@ -202,9 +202,9 @@ of restoring rotating copy or mouse-zone-triggered sentences.
 
 CudaRL-Arena has a Visit the site link to `https://cudarl.drewclark.io` and a
 Download preview action in both the overview and detail views. The download
-targets the verified Windows installer for `v0.1.0-preview.2`; it is a prerelease,
+targets the verified Windows installer for `v0.2.0-preview.1`; it is a prerelease,
 so do not replace it with GitHub's `/releases/latest` URL. The downloaded preview
-includes CPU learning; an NVIDIA GPU is optional. Project actions retain at least
+needs an NVIDIA GPU to learn. Project actions retain at least
 44px touch targets and wrap within the available card width.
 
 Each detail header has a keyboard-accessible Next control that cycles through
